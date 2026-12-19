@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <Folder Include="Interfaces\" />
-    <Folder Include="DTOs\" />
+    <Folder Include="DTOs\" />  
     <Folder Include="Services\" />
   </ItemGroup>
 
