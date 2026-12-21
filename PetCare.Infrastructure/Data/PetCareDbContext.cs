@@ -18,6 +18,11 @@ namespace PetCare.Infrastructure.Data
         public DbSet<PetImage> PetImages { get; set; }
         public DbSet<Report> Reports { get; set; }
         public DbSet<ReportImage> ReportImages { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<EmergencyReport> EmergencyReports { get; set; }
+        public DbSet<EmergencyAlert> EmergencyAlerts { get; set; }
+        public DbSet<Conversation> Conversations { get; set; }
+        public DbSet<Message> Messages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
