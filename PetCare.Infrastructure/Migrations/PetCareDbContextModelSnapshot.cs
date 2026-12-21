@@ -22,6 +22,54 @@ namespace PetCare.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("PetCare.Domain.Entities.Conversation", b =>
+                {
+                    b.Property<int>("ConversationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("conversation_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ConversationId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("InitiatorId")
+                        .HasColumnType("int")
+                        .HasColumnName("initiator_id");
+
+                    b.Property<int?>("PetId")
+                        .HasColumnType("int")
+                        .HasColumnName("pet_id");
+
+                    b.Property<int>("RecipientId")
+                        .HasColumnType("int")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<int?>("ReportId")
+                        .HasColumnType("int")
+                        .HasColumnName("report_id");
+
+                    b.HasKey("ConversationId");
+
+                    b.HasIndex("InitiatorId");
+
+                    b.HasIndex("PetId");
+
+                    b.HasIndex("RecipientId");
+
+                    b.HasIndex("ReportId", "InitiatorId", "RecipientId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_Conversations_report_initiator_recipient")
+                        .HasFilter("[report_id] IS NOT NULL");
+
+                    b.ToTable("Conversations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Conversations_report_or_pet", "[report_id] IS NOT NULL OR [pet_id] IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("PetCare.Domain.Entities.DeviceToken", b =>
                 {
                     b.Property<int>("DeviceId")
@@ -63,6 +111,213 @@ namespace PetCare.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_DeviceTokens_platform", "[platform] IN ('Android','iOS')");
                         });
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.EmergencyAlert", b =>
+                {
+                    b.Property<int>("AlertId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("alert_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AlertId"));
+
+                    b.Property<int>("EmergencyId")
+                        .HasColumnType("int")
+                        .HasColumnName("emergency_id");
+
+                    b.Property<bool>("IsSeen")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_seen");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("int")
+                        .HasColumnName("org_id");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("AlertId");
+
+                    b.HasIndex("OrgId");
+
+                    b.HasIndex("EmergencyId", "OrgId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_EmergencyAlerts_emergency_id_org_id");
+
+                    b.ToTable("EmergencyAlerts", (string)null);
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.EmergencyReport", b =>
+                {
+                    b.Property<int>("EmergencyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("emergency_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmergencyId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<decimal>("Latitude")
+                        .HasColumnType("decimal(9,6)")
+                        .HasColumnName("latitude");
+
+                    b.Property<decimal>("Longitude")
+                        .HasColumnType("decimal(9,6)")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("PhotoUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("photo_url");
+
+                    b.Property<int>("ReporterId")
+                        .HasColumnType("int")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("responded_at");
+
+                    b.Property<int?>("RespondingOrgId")
+                        .HasColumnType("int")
+                        .HasColumnName("responding_org_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)")
+                        .HasDefaultValue("Pending")
+                        .HasColumnName("status");
+
+                    b.HasKey("EmergencyId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("RespondingOrgId");
+
+                    b.ToTable("EmergencyReports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EmergencyReports_status", "[status] IN ('Pending','Responded','Resolved','NeedsFollowUp')");
+                        });
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Message", b =>
+                {
+                    b.Property<int>("MessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("message_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageId"));
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("image_url");
+
+                    b.Property<bool>("IsRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_read");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("int")
+                        .HasColumnName("sender_id");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("text");
+
+                    b.HasKey("MessageId");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("ConversationId", "SentAt")
+                        .HasDatabaseName("IX_Messages_conversation_id_sent_at");
+
+                    b.ToTable("Messages", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Messages_text_or_image", "[text] IS NOT NULL OR [image_url] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Notification", b =>
+                {
+                    b.Property<int>("NotificationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("notification_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationId"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("content");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_read");
+
+                    b.Property<int?>("RefId")
+                        .HasColumnType("int")
+                        .HasColumnName("ref_id");
+
+                    b.Property<string>("RefType")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("ref_type");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("type");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("NotificationId");
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt")
+                        .HasDatabaseName("IX_Notifications_user_id_is_read_created_at");
+
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("PetCare.Domain.Entities.Organization", b =>
@@ -542,10 +797,110 @@ namespace PetCare.Infrastructure.Migrations
                     b.HasDiscriminator().HasValue("Rescued");
                 });
 
+            modelBuilder.Entity("PetCare.Domain.Entities.Conversation", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.User", "Initiator")
+                        .WithMany()
+                        .HasForeignKey("InitiatorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("PetCare.Domain.Entities.Pet", "Pet")
+                        .WithMany()
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("PetCare.Domain.Entities.User", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("PetCare.Domain.Entities.Report", "Report")
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Initiator");
+
+                    b.Navigation("Pet");
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Report");
+                });
+
             modelBuilder.Entity("PetCare.Domain.Entities.DeviceToken", b =>
                 {
                     b.HasOne("PetCare.Domain.Entities.User", "User")
                         .WithMany("DeviceTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.EmergencyAlert", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.EmergencyReport", "EmergencyReport")
+                        .WithMany()
+                        .HasForeignKey("EmergencyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("PetCare.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("EmergencyReport");
+
+                    b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.EmergencyReport", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.User", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("PetCare.Domain.Entities.Organization", "RespondingOrganization")
+                        .WithMany()
+                        .HasForeignKey("RespondingOrgId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Reporter");
+
+                    b.Navigation("RespondingOrganization");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Message", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.Conversation", "Conversation")
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("PetCare.Domain.Entities.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.User", "User")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
