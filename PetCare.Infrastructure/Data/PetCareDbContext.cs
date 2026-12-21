@@ -14,6 +14,10 @@ namespace PetCare.Infrastructure.Data
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<DeviceToken> DeviceTokens { get; set; }
         public DbSet<Organization> Organizations { get; set; }
+        public DbSet<Pet> Pets { get; set; }
+        public DbSet<PetImage> PetImages { get; set; }
+        public DbSet<Report> Reports { get; set; }
+        public DbSet<ReportImage> ReportImages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

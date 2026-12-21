@@ -15,6 +15,8 @@ public class ReportConfiguration : IEntityTypeConfiguration<Report>
             t.HasCheckConstraint("CK_Reports_species", "[species] IN ('Cat','Dog')");
             t.HasCheckConstraint("CK_Reports_status",
                 "[status] IN ('Open','NeedsPhoto','Reunited','Closed','Removed')");
+            t.HasCheckConstraint("CK_Reports_rescued_has_no_pet",
+                     "[report_type] <> 'Rescued' OR [pet_id] IS NULL");
         });
 
         b.HasKey(x => x.Id);
@@ -53,5 +55,6 @@ public class ReportConfiguration : IEntityTypeConfiguration<Report>
 
         // فهرس للبحث عن المرشحين في الـ matching
         b.HasIndex("Status", "report_type", "Species");
+        b.HasIndex(x => new { x.Latitude, x.Longitude });
     }
 }

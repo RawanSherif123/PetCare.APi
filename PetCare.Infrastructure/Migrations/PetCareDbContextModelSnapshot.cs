@@ -135,10 +135,108 @@ namespace PetCare.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("UQ_Organizations_user_id");
 
+                    b.HasIndex("IsVerified", "Latitude", "Longitude")
+                        .HasDatabaseName("IX_Organizations_is_verified_lat_long");
+
                     b.ToTable("Organizations", null, t =>
                         {
                             t.HasCheckConstraint("CK_Organizations_org_type", "[org_type] IN ('Shelter','Vet')");
                         });
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Pet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("pet_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("Age")
+                        .HasColumnType("int")
+                        .HasColumnName("age");
+
+                    b.Property<string>("Breed")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("breed");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("color");
+
+                    b.Property<string>("DistinctiveMarks")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("distinctive_marks");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("gender");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("int")
+                        .HasColumnName("owner_id");
+
+                    b.Property<string>("Species")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("species");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Home")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Pets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Pets_species", "[species] IN ('Cat','Dog')");
+
+                            t.HasCheckConstraint("CK_Pets_status", "[status] IN ('Home','Lost','ForAdoption','Adopted')");
+                        });
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.PetImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("image_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("image_url");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int")
+                        .HasColumnName("pet_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PetId");
+
+                    b.ToTable("PetImages", (string)null);
                 });
 
             modelBuilder.Entity("PetCare.Domain.Entities.RefreshToken", b =>
@@ -177,6 +275,159 @@ namespace PetCare.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("report_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("address");
+
+                    b.Property<string>("Breed")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("breed");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("color");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("DistinctiveMarks")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("distinctive_marks");
+
+                    b.Property<DateOnly>("EventDate")
+                        .HasColumnType("date")
+                        .HasColumnName("event_date");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("gender");
+
+                    b.Property<decimal>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)")
+                        .HasColumnName("latitude");
+
+                    b.Property<decimal>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)")
+                        .HasColumnName("longitude");
+
+                    b.Property<int?>("PetId")
+                        .HasColumnType("int")
+                        .HasColumnName("pet_id");
+
+                    b.Property<int>("ReporterId")
+                        .HasColumnType("int")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<string>("Species")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("species");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Open")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("report_type")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PetId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("Latitude", "Longitude");
+
+                    b.HasIndex("Status", "report_type", "Species");
+
+                    b.ToTable("Reports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Reports_report_type", "[report_type] IN ('Lost','Rescued')");
+
+                            t.HasCheckConstraint("CK_Reports_rescued_has_no_pet", "[report_type] <> 'Rescued' OR [pet_id] IS NULL");
+
+                            t.HasCheckConstraint("CK_Reports_species", "[species] IN ('Cat','Dog')");
+
+                            t.HasCheckConstraint("CK_Reports_status", "[status] IN ('Open','NeedsPhoto','Reunited','Closed','Removed')");
+                        });
+
+                    b.HasDiscriminator<string>("report_type");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.ReportImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("image_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("FeatureVector")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("feature_vector");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("image_url");
+
+                    b.Property<string>("ModelVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("model_version");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("int")
+                        .HasColumnName("report_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("ReportImages", (string)null);
                 });
 
             modelBuilder.Entity("PetCare.Domain.Entities.User", b =>
@@ -250,6 +501,47 @@ namespace PetCare.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PetCare.Domain.Entities.LostReport", b =>
+                {
+                    b.HasBaseType("PetCare.Domain.Entities.Report");
+
+                    b.ToTable(t =>
+                        {
+                            t.HasCheckConstraint("CK_Reports_report_type", "[report_type] IN ('Lost','Rescued')");
+
+                            t.HasCheckConstraint("CK_Reports_rescued_has_no_pet", "[report_type] <> 'Rescued' OR [pet_id] IS NULL");
+
+                            t.HasCheckConstraint("CK_Reports_species", "[species] IN ('Cat','Dog')");
+
+                            t.HasCheckConstraint("CK_Reports_status", "[status] IN ('Open','NeedsPhoto','Reunited','Closed','Removed')");
+                        });
+
+                    b.HasDiscriminator().HasValue("Lost");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.RescueReport", b =>
+                {
+                    b.HasBaseType("PetCare.Domain.Entities.Report");
+
+                    b.Property<string>("CurrentCareLocation")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("current_care_location");
+
+                    b.ToTable(t =>
+                        {
+                            t.HasCheckConstraint("CK_Reports_report_type", "[report_type] IN ('Lost','Rescued')");
+
+                            t.HasCheckConstraint("CK_Reports_rescued_has_no_pet", "[report_type] <> 'Rescued' OR [pet_id] IS NULL");
+
+                            t.HasCheckConstraint("CK_Reports_species", "[species] IN ('Cat','Dog')");
+
+                            t.HasCheckConstraint("CK_Reports_status", "[status] IN ('Open','NeedsPhoto','Reunited','Closed','Removed')");
+                        });
+
+                    b.HasDiscriminator().HasValue("Rescued");
+                });
+
             modelBuilder.Entity("PetCare.Domain.Entities.DeviceToken", b =>
                 {
                     b.HasOne("PetCare.Domain.Entities.User", "User")
@@ -272,6 +564,28 @@ namespace PetCare.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PetCare.Domain.Entities.Pet", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.PetImage", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.Pet", "Pet")
+                        .WithMany("Images")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+                });
+
             modelBuilder.Entity("PetCare.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("PetCare.Domain.Entities.User", "User")
@@ -281,6 +595,47 @@ namespace PetCare.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Report", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.Pet", "Pet")
+                        .WithMany("Reports")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("PetCare.Domain.Entities.User", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+
+                    b.Navigation("Reporter");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.ReportImage", b =>
+                {
+                    b.HasOne("PetCare.Domain.Entities.Report", "Report")
+                        .WithMany("Images")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Report");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Pet", b =>
+                {
+                    b.Navigation("Images");
+
+                    b.Navigation("Reports");
+                });
+
+            modelBuilder.Entity("PetCare.Domain.Entities.Report", b =>
+                {
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("PetCare.Domain.Entities.User", b =>

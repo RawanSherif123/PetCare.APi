@@ -27,6 +27,9 @@ namespace PetCare.Infrastructure.Configurations
                 .IsUnique()
                 .HasDatabaseName("UQ_Organizations_user_id");
 
+            builder.HasIndex(o => new { o.IsVerified, o.Latitude, o.Longitude })
+                .HasDatabaseName("IX_Organizations_is_verified_lat_long");
+
             builder.Property(o => o.OrgType)
                 .HasColumnName("org_type")
                 .HasMaxLength(10)
